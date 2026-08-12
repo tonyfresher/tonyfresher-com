@@ -112,6 +112,16 @@ const THEME_TRANSITION_DURATION = 200
 const THEME_FONT_LINK_ID = 'moi-snapshot-theme-fonts'
 const THEME_FONT_URL =
     'https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@400;500;600&family=Azeret+Mono:wght@400;500&family=Geist+Mono:wght@400;500;600&family=Literata:wght@400;600;700&family=Manrope:wght@400;500;600&family=SN+Pro:wght@400;500;600&family=Sour+Gummy:wght@400;500;600&display=swap'
+const THEME_FONT_PRELOAD_CLASS_NAMES = [
+    "[font-family:'Averia_Sans_Libre']",
+    "[font-family:'Azeret_Mono']",
+    "[font-family:'Geist_Mono']",
+    "[font-family:'Literata']",
+    "[font-family:'Manrope']",
+    "[font-family:'SN_Pro']",
+    "[font-family:'Sour_Gummy']"
+] as const
+const THEME_FONT_WEIGHT_CLASS_NAMES = ['font-normal', 'font-medium', 'font-semibold', 'font-bold']
 
 const FONT_THEMES = {
     sans: { sans: 'system-ui', mono: 'Geist Mono' },
@@ -220,18 +230,11 @@ function pickRandomTheme(current: WorkspaceTheme): WorkspaceTheme {
 function useRotatingWorkspaceTheme(snapshotRef: RefObject<HTMLDivElement | null>) {
     const [theme, setTheme] = useState<WorkspaceTheme>(INITIAL_WORKSPACE_THEME)
     const [transitioning, setTransitioning] = useState(false)
+    const [fontsLoaded, setFontsLoaded] = useState(false)
     const transitionTimeoutRef = useRef<number | null>(null)
 
     useEffect(() => {
-        if (document.getElementById(THEME_FONT_LINK_ID)) return
-
-        const link = document.createElement('link')
-        link.id = THEME_FONT_LINK_ID
-        link.rel = 'stylesheet'
-        link.href = THEME_FONT_URL
-        document.head.appendChild(link)
-
-        return () => link.remove()
+        void document.fonts.ready.then(() => setFontsLoaded(true))
     }, [])
 
     useEffect(() => {
@@ -245,6 +248,8 @@ function useRotatingWorkspaceTheme(snapshotRef: RefObject<HTMLDivElement | null>
     }, [snapshotRef, theme])
 
     useEffect(() => {
+        if (!fontsLoaded) return
+
         const interval = window.setInterval(() => {
             setTransitioning(true)
             setTheme(current => pickRandomTheme(current))
@@ -264,9 +269,31 @@ function useRotatingWorkspaceTheme(snapshotRef: RefObject<HTMLDivElement | null>
                 window.clearTimeout(transitionTimeoutRef.current)
             }
         }
-    }, [])
+    }, [fontsLoaded])
 
     return { theme, transitioning }
+}
+
+function ThemeFontPreloader() {
+    return (
+        <>
+            <link id={THEME_FONT_LINK_ID} rel="stylesheet" href={THEME_FONT_URL} precedence="low" />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed top-0 left-0 size-px overflow-hidden opacity-0"
+            >
+                {THEME_FONT_PRELOAD_CLASS_NAMES.map(fontClassName => (
+                    <span key={fontClassName} className={fontClassName}>
+                        {THEME_FONT_WEIGHT_CLASS_NAMES.map(weightClassName => (
+                            <span key={weightClassName} className={weightClassName}>
+                                Aa
+                            </span>
+                        ))}
+                    </span>
+                ))}
+            </div>
+        </>
+    )
 }
 
 const snapshotTheme: SnapshotTheme = {
@@ -781,6 +808,7 @@ export default function MoiPageSnapshot() {
 
     return (
         <div ref={frameRef} className="not-prose relative aspect-video w-full overflow-hidden">
+            <ThemeFontPreloader />
             <div
                 ref={snapshotRef}
                 data-moi-snapshot
