@@ -22,6 +22,7 @@ import {
     IconSmartHome,
     type TablerIcon
 } from '@tabler/icons-react'
+import { wcagLuminance } from 'culori'
 import useMeasure from 'react-use-measure'
 
 const SNAPSHOT_WIDTH = 1280
@@ -141,7 +142,7 @@ const COLOR_THEMES = {
     paper: { primary: 'oklch(0.4328 0.0351 66.67)' },
     rose: { primary: 'oklch(0.6322 0.2171 26.02)' },
     tangerine: { primary: 'oklch(0.6886 0.22 37.15)' },
-    sand: { primary: 'oklch(0.8334 0.1271 67.80)', darkForeground: true },
+    sand: { primary: 'oklch(0.8334 0.1271 67.80)' },
     mint: { primary: 'oklch(0.5774 0.1399 156.06)' },
     sky: { primary: 'oklch(0.5824 0.1830 253.59)' },
     lavender: { primary: 'oklch(0.6025 0.2426 294.58)' }
@@ -177,6 +178,10 @@ const RADIUS_THEME_KEYS = Object.keys(RADIUS_THEMES) as RadiusTheme[]
 const THEME_TRANSITION_CLASS_NAME =
     'transition-[color,background-color,border-color,border-radius,fill,stroke] duration-200 ease-out [&_*]:transition-[color,background-color,border-color,border-radius,fill,stroke]! [&_*]:duration-200! [&_*]:ease-out!'
 
+function foregroundForPrimary(primary: string): string {
+    return wcagLuminance(primary) > 0.3 ? 'oklch(0 0 0)' : 'oklch(1 0 0)'
+}
+
 function getWorkspaceThemeStyle(theme: WorkspaceTheme): SnapshotTheme {
     const font = FONT_THEMES[theme.font]
     const color = COLOR_THEMES[theme.color]
@@ -202,16 +207,15 @@ function getWorkspaceThemeStyle(theme: WorkspaceTheme): SnapshotTheme {
     return {
         '--sans': font.sans,
         '--mono': font.mono,
-        '--background': 'color-mix(var(--primary) 3%, oklch(1 0 0) 97%)',
+        '--background': 'color-mix(in oklch, var(--primary) 3%, oklch(1 0 0) 97%)',
         '--foreground': 'color-mix(var(--primary) 20%, oklch(0 0 0) 80%)',
         '--primary': primary,
-        '--primary-foreground':
-            'darkForeground' in color && color.darkForeground ? 'oklch(0 0 0)' : 'oklch(1 0 0)',
-        '--muted': 'color-mix(var(--background) 96%, var(--foreground) 4%)',
+        '--primary-foreground': foregroundForPrimary(primary),
+        '--muted': 'color-mix(in oklch, var(--background) 97%, var(--foreground) 3%)',
         '--muted-foreground': 'color-mix(var(--background) 50%, var(--foreground) 50%)',
-        '--accent': 'color-mix(var(--primary) 4%, var(--foreground) 4%)',
+        '--accent': 'color-mix(in oklch, var(--primary) 4%, var(--foreground) 4%)',
         '--accent-foreground': 'var(--foreground)',
-        '--border': 'color-mix(var(--foreground) 7%, transparent)',
+        '--border': 'color-mix(in oklch, var(--foreground) 7%, transparent)',
         '--radius': RADIUS_THEMES[theme.radius]
     }
 }
@@ -502,7 +506,7 @@ function ChatComposer() {
 
     return (
         <div className="mx-3 flex shrink-0 flex-col pb-3">
-            <div className="bg-card text-card-foreground flex w-full cursor-text flex-col gap-1 rounded-xl p-2 shadow-[var(--shadow-xs)] transition-[color,box-shadow] focus-within:shadow-[var(--shadow-sm)]">
+            <div className="bg-card text-card-foreground flex w-full cursor-text flex-col gap-1 rounded-xl p-2 shadow-xs transition-[color,box-shadow] focus-within:shadow-sm">
                 <textarea
                     rows={1}
                     value={message}
@@ -834,7 +838,7 @@ export default function MoiPageSnapshot() {
             >
                 <WorkspaceRail />
 
-                <main className="bg-background flex h-full w-[848px] shrink-0 flex-col overflow-hidden rounded-xl shadow-xs [--tw-shadow:var(--shadow-xs)]">
+                <main className="bg-background flex h-full w-[848px] shrink-0 flex-col overflow-hidden rounded-xl shadow-md">
                     <WorkspaceHeader />
                     <div
                         aria-label={strings.emptyWorkspace}
