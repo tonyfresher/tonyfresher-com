@@ -797,14 +797,14 @@ function ChatPanel() {
 function MysteryGraphic() {
     return (
         <div aria-hidden="true" className="bg-background relative size-full overflow-hidden">
-            <div className="bg-muted/75 absolute top-[48%] left-[41%] size-[380px] -translate-x-1/2 -translate-y-1/2 [clip-path:polygon(50%_0%,58%_31%,82%_8%,69%_38%,100%_30%,72%_48%,100%_65%,67%_61%,82%_92%,57%_70%,50%_100%,43%_70%,18%_92%,33%_61%,0%_65%,28%_48%,0%_30%,31%_38%,18%_8%,42%_31%)]" />
+            <div className="bg-muted/75 absolute top-[48%] left-[37%] size-[912px] -translate-x-1/2 -translate-y-1/2 [clip-path:polygon(50%_2%,58%_32%,72%_19%,67%_38%,98%_25%,72%_47%,83%_62%,66%_61%,78%_89%,57%_70%,48%_97%,43%_72%,22%_83%,34%_61%,3%_70%,29%_50%,14%_38%,32%_39%,8%_7%,42%_31%)]" />
 
-            <div className="text-muted-foreground absolute top-[48%] left-[41%] -translate-x-1/2 -translate-y-1/2">
+            <div className="text-muted-foreground absolute top-[48%] left-[37%] -translate-x-1/2 -translate-y-1/2">
                 <IconArticle className="size-32 -rotate-12" stroke={1.75} />
             </div>
 
             <IconQuestionMark
-                className="text-muted-foreground absolute top-[48%] left-[61%] size-32 -translate-y-1/2 rotate-6"
+                className="text-muted-foreground absolute top-[48%] left-[69%] size-32 -translate-y-1/2 rotate-6"
                 stroke={1.75}
             />
         </div>
