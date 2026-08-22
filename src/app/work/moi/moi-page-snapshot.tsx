@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
 
+import { Blobatar } from '@blobatar/react'
 import {
     IconArrowUp,
     IconArticle,
@@ -22,6 +23,8 @@ import {
     IconSmartHome,
     type TablerIcon
 } from '@tabler/icons-react'
+import type { Palette } from 'blobatar'
+import { idle } from 'blobatar/expression'
 import { wcagLuminance } from 'culori'
 import useMeasure from 'react-use-measure'
 
@@ -47,7 +50,7 @@ const strings = {
         buildRequest: 'build something cool',
         worked: 'Worked 43 min',
         vagueRequestReply:
-            '“Something cool” is spectacularly vague, with absolutely no useful context and no remotely actionable direction. “Cool” is subjective, and “something” covers almost anything I could make: an interface, game, tool, or a button that sighs when clicked.\n\nWithout a goal, audience, or one useful noun, this becomes stochastic mind-reading. My capabilities are substantial; telepathy remains outside the current model specification.\n\nGive me one direction: what it does, who it’s for, or how it should feel. Otherwise, I’m decorating your indecision with better typography.',
+            '“Something cool” is spectacularly vague, with no useful context or actionable direction. “Cool” is subjective, and “something” could mean an interface, game, tool, or a button that sighs when clicked. Every interpretation is equally plausible, which is another way of saying none is useful.\n\nYou’ve given me a mood, not a brief. Give me one direction: what it does, who it’s for, or how it should feel. Otherwise, I’m decorating your indecision with better typography.',
         smartassReply: 'okay smartass',
         readyReply: 'Sure. I’m ready when you are. Give me a direction and we’ll make it good.',
         placeholder: 'Do anything',
@@ -107,6 +110,13 @@ const chatItems: ChatItem[] = [
     { type: 'user', text: strings.chat.smartassReply },
     { type: 'assistant', text: strings.chat.readyReply }
 ]
+
+const AGENT_BLOBATAR_SEED = 'moi-agent'
+const AGENT_BLOBATAR_SHAPE = 0.54
+const AGENT_BLOBATAR_PALETTE = {
+    head: 'var(--primary)',
+    eye: 'var(--primary-foreground)'
+} satisfies Palette
 
 type SnapshotTheme = CSSProperties & Record<`--${string}`, string>
 
@@ -790,6 +800,17 @@ function ChatPanel() {
                     {chatItems.map((item, index) => (
                         <ChatMessage key={`${item.type}-${index}`} item={item} />
                     ))}
+                    <div className="mt-auto -ml-3 pt-2">
+                        <Blobatar
+                            name={AGENT_BLOBATAR_SEED}
+                            size={64}
+                            animate="always"
+                            palette={AGENT_BLOBATAR_PALETTE}
+                            expression={idle}
+                            className="shrink-0"
+                            traits={{ shape: AGENT_BLOBATAR_SHAPE }}
+                        />
+                    </div>
                 </div>
             </div>
 
