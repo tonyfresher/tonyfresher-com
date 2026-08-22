@@ -50,7 +50,7 @@ const strings = {
         buildRequest: 'build something cool',
         worked: 'Worked 43 min',
         vagueRequestReply:
-            '“Something cool” is spectacularly vague, with no useful context or actionable direction. “Cool” is subjective, and “something” could mean an interface, game, tool, or a button that sighs when clicked. Every interpretation is equally plausible, which is another way of saying none is useful.\n\nYou’ve given me a mood, not a brief. Give me one direction: what it does, who it’s for, or how it should feel. Otherwise, I’m decorating your indecision with better typography.',
+            '“Something cool” is spectacularly vague, with no useful context or actionable direction. “Cool” is subjective, and “something” could mean an interface, game, tool, or a button that sighs when clicked.\n\nGive me one direction: what it does, who it’s for, or how it should feel. Otherwise, I’m decorating your indecision with better typography.',
         smartassReply: 'okay smartass',
         readyReply: 'Sure. I’m ready when you are. Give me a direction and we’ll make it good.',
         placeholder: 'Do anything',
