@@ -4,6 +4,13 @@ const strings = {
     title: 'Work',
     items: [
         {
+            product: 'Moi Computer',
+            description: 'An interface for your agent',
+            period: '2026–now',
+            logo: '/work/moi.png',
+            link: '/work/moi'
+        },
+        {
             product: 'TripleTen',
             description: 'The smartest way\nto learn tech skills',
             period: '2022–2025',

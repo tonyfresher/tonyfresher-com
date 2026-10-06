@@ -11,14 +11,14 @@ import {
     IconChevronDown,
     IconChevronRight,
     IconChevronsRight,
+    IconEdit,
     IconLayout2,
-    IconLetterCase,
     IconPaperclip,
+    IconPin,
     IconPlus,
     IconQuestionMark,
     IconRun,
     IconScribble,
-    IconSettings,
     IconSketching,
     IconSmartHome,
     type TablerIcon
@@ -34,19 +34,24 @@ const strings = {
     home: 'Home',
     createWorkspace: 'Create new workspace',
     workspaceName: 'Demo',
-    customize: 'Customize',
-    settings: 'Workspace settings',
+    workspaceMenu: 'Demo menu',
+    collaboration: {
+        label: 'Users in this workspace',
+        count: '3 users',
+        users: ['Suspicious Pineapple', 'Cosmic Mango', 'Sleepy Peach']
+    },
     createTab: 'Create tab',
     emptyWorkspace: 'Empty Moi workspace',
     tabs: {
-        widgets: 'Widgets',
+        widgets: 'Overview',
         synth: 'Sandbox exercise',
         scratchpad: 'Scratchpad',
         newView: 'New view'
     },
     chat: {
-        title: 'The limits of telepathy',
-        undock: 'Undock agent',
+        newChat: 'New chat',
+        pin: 'Pin chat to workspace',
+        undock: 'Undock chat',
         buildRequest: 'build something cool',
         worked: 'Worked 43 min',
         vagueRequestReply:
@@ -117,6 +122,27 @@ const AGENT_BLOBATAR_PALETTE = {
     head: 'var(--primary)',
     eye: 'var(--primary-foreground)'
 } satisfies Palette
+
+const COLLABORATOR_PALETTE = {
+    bg: 'var(--collab)',
+    head: 'var(--collab)',
+    eye: 'var(--collab-foreground)'
+} satisfies Palette
+
+const collaborators = [
+    {
+        name: strings.collaboration.users[0],
+        className: '[--collab:var(--color-violet-500)] [--collab-foreground:white]'
+    },
+    {
+        name: strings.collaboration.users[1],
+        className: '[--collab:var(--color-amber-500)] [--collab-foreground:black]'
+    },
+    {
+        name: strings.collaboration.users[2],
+        className: '[--collab:var(--color-violet-500)] [--collab-foreground:white]'
+    }
+] as const
 
 type SnapshotTheme = CSSProperties & Record<`--${string}`, string>
 
@@ -406,14 +432,18 @@ function WorkspaceTab({ active = false, Icon, label }: WorkspaceTabItem) {
 
 function WorkspaceHeader() {
     return (
-        <header className="border-border relative flex h-11 shrink-0 items-center gap-2.5 border-b py-2 pr-3 pl-4">
+        <header className="border-border relative flex h-11 shrink-0 items-center gap-1 border-b py-2 pr-3 pl-4">
             <div className="flex min-w-0 flex-1 items-center gap-4">
-                <div className="flex shrink-0 items-center gap-2">
+                <button
+                    type="button"
+                    aria-label={strings.workspaceMenu}
+                    className="hover:bg-accent flex shrink-0 cursor-pointer items-center gap-2 rounded-sm outline-none"
+                >
                     <IconBrandOpenai className="size-5" stroke={1.5} />
                     <span className="text-foreground text-sm font-medium">
                         {strings.workspaceName}
                     </span>
-                </div>
+                </button>
 
                 <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
                     <div className="flex w-max items-center gap-1">
@@ -431,23 +461,38 @@ function WorkspaceHeader() {
                 </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
-                <button
-                    type="button"
-                    aria-label={strings.customize}
-                    className={`${iconButtonClassName} size-7`}
-                >
-                    <IconLetterCase className="size-4" stroke={1.75} />
-                </button>
-                <button
-                    type="button"
-                    aria-label={strings.settings}
-                    className={`${iconButtonClassName} size-7`}
-                >
-                    <IconSettings className="size-4" stroke={1.75} />
-                </button>
-            </div>
+            <WorkspaceUsers />
         </header>
+    )
+}
+
+function WorkspaceUsers() {
+    return (
+        <button
+            type="button"
+            aria-label={strings.collaboration.label}
+            className={`${iconButtonClassName} h-7 gap-0.5 rounded-full pr-1 pl-1`}
+        >
+            <span aria-label={strings.collaboration.count} className="flex items-center -space-x-2">
+                {collaborators.map(user => (
+                    <span
+                        key={user.name}
+                        aria-label={user.name}
+                        className={`after:border-border relative isolate flex size-5 shrink-0 overflow-hidden rounded-full select-none not-last:[mask-image:radial-gradient(circle_at_calc(100%_+_2px)_50%,transparent_12px,black_12.5px)] after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken ${user.className}`}
+                    >
+                        <Blobatar
+                            name={user.name}
+                            size={20}
+                            animate="hover"
+                            background="circle"
+                            traits={{ shape: 0, 'body.r': 1 }}
+                            palette={COLLABORATOR_PALETTE}
+                        />
+                    </span>
+                ))}
+            </span>
+            <IconChevronDown className="text-muted-foreground size-3" stroke={2.5} />
+        </button>
     )
 }
 
@@ -775,16 +820,23 @@ function ChatPanel() {
     return (
         <aside className="flex h-full w-[360px] min-w-[320px] shrink-0 flex-col pt-2">
             <header className="flex shrink-0 items-center justify-between px-2 pb-2">
-                <button
-                    type="button"
-                    className="group hover:bg-accent flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors"
-                >
-                    <span className="truncate">{strings.chat.title}</span>
-                    <IconChevronDown
-                        className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-colors"
-                        stroke={1.5}
-                    />
-                </button>
+                <div className="text-muted-foreground flex h-7 min-w-0 flex-1 items-center justify-between gap-1">
+                    <button
+                        type="button"
+                        aria-label={strings.chat.newChat}
+                        className={`${iconButtonClassName} size-7`}
+                    >
+                        <IconEdit className="size-4" stroke={1.75} />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label={strings.chat.pin}
+                        aria-pressed={false}
+                        className={`${iconButtonClassName} size-7`}
+                    >
+                        <IconPin className="size-4" stroke={1.75} />
+                    </button>
+                </div>
 
                 <button
                     type="button"
