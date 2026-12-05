@@ -7,7 +7,7 @@ const strings = {
             product: 'Moi Computer',
             description: 'An interface for your agent',
             period: '2026–now',
-            logo: '/work/moi.png',
+            logo: '/work/moi.svg',
             link: '/work/moi'
         },
         {
